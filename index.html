@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Кел, балалар, бірге сөйлеп үйренейік!</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Жанды табиғат фоны (ойынның артқы көрінісі) -->
+  <div class="world-bg" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="rainbow"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="hill hill-back"></div>
+    <div class="hill hill-front"></div>
+  </div>
+
+  <!-- 1-ЭКРАН: Бұлдыр бастапқы экран -->
+  <section id="splashScreen" class="screen splash-screen active">
+    <div class="blur-overlay"></div>
+    <div class="splash-content">
+      <div class="floating-badges">
+        <span class="badge">А</span>
+        <span class="badge">Ә</span>
+        <span class="badge">Б</span>
+      </div>
+      <h1 class="main-title">Кел, балалар, бірге сөйлеп үйренейік!</h1>
+      <button id="startGameBtn" class="btn-3d btn-green" type="button">
+        ОЙЫНДЫ БАСТАУ
+      </button>
+    </div>
+  </section>
+
+  <!-- 2-ЭКРАН: Кезеңдер жол картасы (42 әріп бөлім-бөліммен) -->
+  <section id="mapScreen" class="screen map-screen">
+    <header class="top-bar">
+      <button id="backToSplashBtn" class="btn-3d btn-blue small-btn" type="button">
+        ← АРТҚА
+      </button>
+      <div class="map-header-title">42 ӘРІП — КЕЗЕҢДЕР КАРТАСЫ</div>
+      <div class="stars-counter">★ <span id="totalStars">0</span></div>
+    </header>
+
+    <div class="map-stage">
+      <div class="bear-guide" title="Аю Томпақ">🐻</div>
+      <div id="levelsPath" class="levels-path"></div>
+    </div>
+  </section>
+
+  <!-- 3-ЭКРАН: Игровой дисплей (Кейіпкерді тамақтандыру) -->
+  <section id="gameScreen" class="screen game-screen">
+    <header class="top-bar">
+      <button id="backToMapBtn" class="btn-3d btn-blue small-btn" type="button">
+        ← АРТҚА
+      </button>
+
+      <div id="fullnessMeter" class="fullness-meter" aria-label="Тоқтық шкаласы">
+        <span class="meter-star">★</span>
+        <span class="meter-star">★</span>
+        <span class="meter-star">★</span>
+        <span class="meter-star">★</span>
+        <span class="meter-star">★</span>
+      </div>
+
+      <button id="repeatPromptBtn" class="btn-3d btn-yellow small-btn" type="button" title="Қайта есту">
+        🔊
+      </button>
+    </header>
+
+    <main class="game-arena">
+      <div class="character-zone">
+        <div id="speechBubble" class="speech-bubble">А</div>
+        <div id="bearCharacter" class="bear-character" data-state="idle">
+          <div class="bear-ear left"></div>
+          <div class="bear-ear right"></div>
+          <div class="bear-head">
+            <div class="bear-eyes">
+              <span class="eye"></span>
+              <span class="eye"></span>
+            </div>
+            <div class="bear-snout">
+              <div class="nose"></div>
+              <div id="bearMouth" class="mouth"></div>
+            </div>
+          </div>
+          <div class="bear-belly"></div>
+        </div>
+        <div id="feedbackBanner" class="feedback-banner"></div>
+      </div>
+
+      <div class="wooden-shelf" id="itemsShelf"></div>
+    </main>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>

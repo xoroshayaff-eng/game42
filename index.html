@@ -4,7 +4,557 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Кел, балалар, бірге сөйлеп үйренейік!</title>
-  <link rel="stylesheet" href="style.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: "Trebuchet MS", "Comic Sans MS", system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #1f2937;
+    }
+
+    /* Артқы жанды табиғат фоны */
+    .world-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: linear-gradient(180deg, #67d4ff 0%, #bceeff 58%, #8be068 58%, #54b938 100%);
+      overflow: hidden;
+    }
+
+    .sun {
+      position: absolute;
+      top: 28px;
+      right: 48px;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff59d 25%, #ffd54f 75%, #ffb300 100%);
+      box-shadow: 0 0 40px rgba(255, 213, 79, 0.85);
+    }
+
+    .rainbow {
+      position: absolute;
+      top: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 680px;
+      height: 340px;
+      border-radius: 340px 340px 0 0;
+      border: 18px solid transparent;
+      border-top-color: rgba(255, 82, 82, 0.42);
+      box-shadow:
+        0 -14px 0 0 rgba(255, 177, 66, 0.35),
+        0 -28px 0 0 rgba(255, 238, 88, 0.35),
+        0 -42px 0 0 rgba(102, 187, 106, 0.35),
+        0 -56px 0 0 rgba(66, 165, 245, 0.35);
+      pointer-events: none;
+    }
+
+    .cloud {
+      position: absolute;
+      background: #ffffff;
+      border-radius: 999px;
+      opacity: 0.92;
+      animation: driftCloud 26s linear infinite;
+    }
+
+    .cloud-1 {
+      width: 150px;
+      height: 48px;
+      top: 64px;
+      left: -160px;
+    }
+
+    .cloud-2 {
+      width: 190px;
+      height: 56px;
+      top: 125px;
+      left: -220px;
+      animation-delay: -12s;
+    }
+
+    @keyframes driftCloud {
+      from { transform: translateX(0); }
+      to { transform: translateX(130vw); }
+    }
+
+    .hill {
+      position: absolute;
+      bottom: -60px;
+      border-radius: 50%;
+    }
+
+    .hill-back {
+      width: 110%;
+      height: 250px;
+      left: -5%;
+      background: #6ccf4b;
+    }
+
+    .hill-front {
+      width: 120%;
+      height: 210px;
+      left: -10%;
+      background: #48ad2e;
+    }
+
+    /* Экрандар */
+    .screen {
+      position: relative;
+      z-index: 2;
+      display: none;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 1-ЭКРАН: Бұлдыр перде және бастау батырмасы */
+    .splash-screen {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 0;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .blur-overlay {
+      position: absolute;
+      inset: 0;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(255, 255, 255, 0.28);
+      z-index: 1;
+    }
+
+    .splash-content {
+      position: relative;
+      z-index: 2;
+      max-width: 780px;
+      padding: 32px 24px;
+    }
+
+    .floating-badges {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      background: #fff;
+      border: 4px solid #ff9800;
+      box-shadow: 0 6px 0 #e65100;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      font-weight: 900;
+      color: #ef6c00;
+      animation: bob 2.2s ease-in-out infinite;
+    }
+
+    .badge:nth-child(2) {
+      animation-delay: 0.25s;
+      border-color: #29b6f6;
+      box-shadow: 0 6px 0 #0277bd;
+      color: #0277bd;
+    }
+
+    .badge:nth-child(3) {
+      animation-delay: 0.5s;
+      border-color: #66bb6a;
+      box-shadow: 0 6px 0 #2e7d32;
+      color: #2e7d32;
+    }
+
+    .main-title {
+      font-size: clamp(2rem, 5vw, 3.6rem);
+      line-height: 1.15;
+      color: #ffffff;
+      text-shadow:
+        0 4px 0 #1b5e20,
+        0 10px 24px rgba(0, 0, 0, 0.28);
+      margin-bottom: 32px;
+    }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* Көлемді 3D батырмалар */
+    .btn-3d {
+      border: none;
+      border-radius: 24px;
+      font-weight: 900;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .btn-3d:active {
+      transform: translateY(4px);
+    }
+
+    .btn-green {
+      font-size: clamp(1.3rem, 3vw, 1.9rem);
+      padding: 18px 42px;
+      background: linear-gradient(180deg, #66bb6a 0%, #388e3c 100%);
+      box-shadow: 0 8px 0 #1b5e20, 0 14px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #4fc3f7 0%, #0288d1 100%);
+      box-shadow: 0 5px 0 #01579b;
+    }
+
+    .btn-yellow {
+      background: linear-gradient(180deg, #ffd54f 0%, #f57c00 100%);
+      box-shadow: 0 5px 0 #e65100;
+    }
+
+    .small-btn {
+      padding: 10px 18px;
+      font-size: 1rem;
+      border-radius: 16px;
+    }
+
+    /* Жоғарғы панель */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      max-width: 1050px;
+      width: 100%;
+      margin: 0 auto 18px;
+    }
+
+    .map-header-title {
+      background: rgba(255, 255, 255, 0.92);
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: clamp(0.95rem, 2.2vw, 1.3rem);
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    .stars-counter {
+      background: #fff8e1;
+      border: 3px solid #ffb300;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 1.15rem;
+      color: #e65100;
+    }
+
+    /* 2-ЭКРАН: Кезеңдер картасы */
+    .map-stage {
+      position: relative;
+      max-width: 1050px;
+      width: 100%;
+      margin: auto;
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(6px);
+      border: 4px solid #ffffff;
+      border-radius: 32px;
+      padding: 36px 24px;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.15);
+    }
+
+    .bear-guide {
+      font-size: 4rem;
+      text-align: center;
+      margin-bottom: 18px;
+      animation: bob 2.4s ease-in-out infinite;
+    }
+
+    .levels-path {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 18px;
+    }
+
+    .level-island {
+      background: #ffffff;
+      border: 4px solid #4caf50;
+      border-bottom-width: 9px;
+      border-radius: 24px;
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .level-island:hover {
+      transform: translateY(-4px);
+    }
+
+    .level-num {
+      display: inline-block;
+      background: #4caf50;
+      color: #fff;
+      font-weight: 900;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .level-letters {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #1b5e20;
+      margin-bottom: 6px;
+    }
+
+    .level-progress {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #ef6c00;
+    }
+
+    /* 3-ЭКРАН: Тоқтық шкаласы және Аю кейіпкері */
+    .fullness-meter {
+      display: flex;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 3px solid #ffd54f;
+    }
+
+    .meter-star {
+      font-size: 1.5rem;
+      color: #d1d5db;
+      transition: transform 0.25s ease, color 0.25s ease;
+    }
+
+    .meter-star.filled {
+      color: #ffb300;
+      transform: scale(1.18);
+    }
+
+    .game-arena {
+      max-width: 920px;
+      width: 100%;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .character-zone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .speech-bubble {
+      background: #ffffff;
+      border: 4px solid #29b6f6;
+      border-radius: 24px;
+      padding: 10px 28px;
+      font-size: 2.3rem;
+      font-weight: 900;
+      color: #01579b;
+      box-shadow: 0 7px 0 rgba(2, 136, 209, 0.25);
+      margin-bottom: 12px;
+    }
+
+    .bear-character {
+      position: relative;
+      width: 160px;
+      height: 185px;
+      transition: transform 0.2s ease;
+    }
+
+    .bear-character.happy {
+      animation: jumpHappy 0.55s ease;
+    }
+
+    .bear-character.nope {
+      animation: shakeNope 0.4s ease;
+    }
+
+    @keyframes jumpHappy {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-22px) scale(1.06); }
+    }
+
+    @keyframes shakeNope {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px) rotate(-4deg); }
+      75% { transform: translateX(10px) rotate(4deg); }
+    }
+
+    .bear-ear {
+      position: absolute;
+      top: 4px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #8d5524;
+      border: 4px solid #5c3413;
+    }
+    .bear-ear.left { left: 10px; }
+    .bear-ear.right { right: 10px; }
+
+    .bear-head {
+      position: relative;
+      z-index: 2;
+      width: 126px;
+      height: 112px;
+      margin: 12px auto 0;
+      border-radius: 55% 55% 48% 48%;
+      background: #a46832;
+      border: 4px solid #5c3413;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bear-eyes {
+      display: flex;
+      gap: 28px;
+      margin-bottom: 6px;
+    }
+
+    .eye {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #1f2937;
+    }
+
+    .bear-snout {
+      background: #f3d2b3;
+      padding: 6px 16px 8px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .nose {
+      width: 16px;
+      height: 11px;
+      border-radius: 50%;
+      background: #3e220c;
+      margin-bottom: 4px;
+    }
+
+    .mouth {
+      width: 24px;
+      height: 12px;
+      border-radius: 0 0 24px 24px;
+      background: #d32f2f;
+      transition: all 0.2s ease;
+    }
+
+    .bear-character.hungry-open .mouth {
+      width: 34px;
+      height: 26px;
+      border-radius: 50%;
+    }
+
+    .bear-belly {
+      position: relative;
+      z-index: 1;
+      width: 116px;
+      height: 72px;
+      margin: -10px auto 0;
+      border-radius: 45% 45% 55% 55%;
+      background: #a46832;
+      border: 4px solid #5c3413;
+    }
+
+    .bear-belly::after {
+      content: "";
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 66px;
+      height: 44px;
+      border-radius: 50%;
+      background: #f3d2b3;
+    }
+
+    .feedback-banner {
+      min-height: 36px;
+      margin-top: 8px;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Төменгі ағаш сөре */
+    .wooden-shelf {
+      width: 100%;
+      background: linear-gradient(180deg, #b87a3d 0%, #8d5524 100%);
+      border: 5px solid #5c3413;
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 10px 0 #5c3413, 0 18px 30px rgba(0, 0, 0, 0.25);
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 22px;
+    }
+
+    .food-card {
+      width: 132px;
+      height: 136px;
+      background: #fffdf7;
+      border: 4px solid #ffb74d;
+      border-bottom-width: 8px;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.15s ease;
+    }
+
+    .food-card:active {
+      cursor: grabbing;
+      transform: scale(1.08);
+      z-index: 20;
+    }
+
+    .food-emoji {
+      font-size: 3.2rem;
+      line-height: 1;
+    }
+
+    .food-label {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #374151;
+    }
+  </style>
 </head>
 <body>
   <!-- Жанды табиғат фоны (ойынның артқы көрінісі) -->
@@ -94,6 +644,260 @@
     </main>
   </section>
 
-  <script src="script.js"></script>
+  <script>
+    // 42 қазақ әрпі — 7 кезеңге (әрқайсысында 6 әріптен) бөлінген
+    const STAGE_GROUPS = [
+      ["А", "Ә", "Б", "В", "Г", "Ғ"],
+      ["Д", "Е", "Ё", "Ж", "З", "И"],
+      ["Й", "К", "Қ", "Л", "М", "Н"],
+      ["Ң", "О", "Ө", "П", "Р", "С"],
+      ["Т", "У", "Ұ", "Ү", "Ф", "Х"],
+      ["Һ", "Ц", "Ч", "Ш", "Щ", "Ъ"],
+      ["Ы", "І", "Ь", "Э", "Ю", "Я"]
+    ];
+
+    // Әр әріпке сәйкес сөз бен сурет (өзің толықтыра/өзгерте аласың)
+    const LETTER_ITEMS = {
+      "А": { emoji: "🍎", word: "Алма" },
+      "Ә": { emoji: "🐓", word: "Әтеш" },
+      "Б": { emoji: "🍌", word: "Банан" },
+      "В": { emoji: "🚲", word: "Велосипед" },
+      "Г": { emoji: "🌷", word: "Гүл" },
+      "Ғ": { emoji: "🌌", word: "Ғарыш" },
+      "Д": { emoji: "🥁", word: "Дабыл" },
+      "Е": { emoji: "🐐", word: "Ешкі" },
+      "Ё": { emoji: "🦔", word: "Кірпі" },
+      "Ж": { emoji: "🍇", word: "Жүзім" },
+      "З": { emoji: "🚀", word: "Зымыран" },
+      "И": { emoji: "🪡", word: "Ине" },
+      "Й": { emoji: "🌙", word: "Ай" },
+      "К": { emoji: "📘", word: "Кітап" },
+      "Қ": { emoji: "🍉", word: "Қарбыз" },
+      "Л": { emoji: "🦁", word: "Арыстан" },
+      "М": { emoji: "🍄", word: "Саңырауқұлақ" },
+      "Н": { emoji: "🍊", word: "Нар" },
+      "Ң": { emoji: "🔔", word: "Қоңырау" },
+      "О": { emoji: "🥕", word: "Сәбіз" },
+      "Ө": { emoji: "🌿", word: "Өсімдік" },
+      "П": { emoji: "🍕", word: "Пицца" },
+      "Р": { emoji: "🛸", word: "Ракета" },
+      "С": { emoji: "🧀", word: "Ірімшік" },
+      "Т": { emoji: "🐢", word: "Тасбақа" },
+      "У": { emoji: "🥛", word: "Уыз" },
+      "Ұ": { emoji: "🦅", word: "Ұя" },
+      "Ү": { emoji: "🏠", word: "Үй" },
+      "Ф": { emoji: "⚽", word: "Футбол" },
+      "Х": { emoji: "🍞", word: "Нан" },
+      "Һ": { emoji: "☀️", word: "Күн" },
+      "Ц": { emoji: "🍋", word: "Цитрус" },
+      "Ч": { emoji: "🍵", word: "Шәй" },
+      "Ш": { emoji: "🍒", word: "Шие" },
+      "Щ": { emoji: "🪥", word: "Щетка" },
+      "Ъ": { emoji: "📦", word: "Қорап" },
+      "Ы": { emoji: "🥖", word: "Ыстық нан" },
+      "І": { emoji: "🍼", word: "Ірімшік" },
+      "Ь": { emoji: "🧸", word: "Қонжық" },
+      "Э": { emoji: "⚡", word: "Энергия" },
+      "Ю": { emoji: "🪐", word: "Юпитер" },
+      "Я": { emoji: "🍓", word: "Жидек" }
+    };
+
+    // Кейін өзің дыбыс файлдарын (мысалы 'sounds/a.mp3') осы жерге қоса аласың.
+    // Қазір фондық дыбыс жоқ.
+    function playCustomSound(path) {
+      if (!path) return;
+      const audio = new Audio(path);
+      audio.play().catch(() => {});
+    }
+
+    const splashScreen = document.getElementById("splashScreen");
+    const mapScreen = document.getElementById("mapScreen");
+    const gameScreen = document.getElementById("gameScreen");
+
+    const startGameBtn = document.getElementById("startGameBtn");
+    const backToSplashBtn = document.getElementById("backToSplashBtn");
+    const backToMapBtn = document.getElementById("backToMapBtn");
+    const repeatPromptBtn = document.getElementById("repeatPromptBtn");
+
+    const levelsPath = document.getElementById("levelsPath");
+    const totalStarsEl = document.getElementById("totalStars");
+    const speechBubble = document.getElementById("speechBubble");
+    const bearCharacter = document.getElementById("bearCharacter");
+    const feedbackBanner = document.getElementById("feedbackBanner");
+    const itemsShelf = document.getElementById("itemsShelf");
+    const meterStars = Array.from(document.querySelectorAll(".meter-star"));
+
+    let currentStageIndex = 0;
+    let currentTargetLetter = "А";
+    let fedCountInRound = 0;
+    let totalStars = 0;
+    const ROUND_GOAL = 5;
+
+    function showScreen(screenEl) {
+      [splashScreen, mapScreen, gameScreen].forEach((el) => el.classList.remove("active"));
+      screenEl.classList.add("active");
+    }
+
+    function renderMap() {
+      levelsPath.innerHTML = "";
+      STAGE_GROUPS.forEach((letters, idx) => {
+        const card = document.createElement("div");
+        card.className = "level-island";
+        card.innerHTML = `
+          <div class="level-num">${idx + 1}-КЕЗЕҢ</div>
+          <div class="level-letters">${letters.join(" · ")}</div>
+          <div class="level-progress">Ойнау →</div>
+        `;
+        card.addEventListener("click", () => startStage(idx));
+        levelsPath.appendChild(card);
+      });
+    }
+
+    function startStage(stageIdx) {
+      currentStageIndex = stageIdx;
+      fedCountInRound = 0;
+      updateMeter();
+      showScreen(gameScreen);
+      nextRound();
+    }
+
+    function updateMeter() {
+      meterStars.forEach((star, i) => {
+        star.classList.toggle("filled", i < fedCountInRound);
+      });
+    }
+
+    function nextRound() {
+      const pool = STAGE_GROUPS[currentStageIndex];
+      currentTargetLetter = pool[Math.floor(Math.random() * pool.length)];
+      speechBubble.textContent = currentTargetLetter;
+      feedbackBanner.textContent = "";
+
+      const targetObj = LETTER_ITEMS[currentTargetLetter] || { emoji: "🍎", word: "Алма" };
+
+      const allLetters = Object.keys(LETTER_ITEMS).filter((l) => l !== currentTargetLetter);
+      const distractors = [];
+      while (distractors.length < 2) {
+        const randL = allLetters[Math.floor(Math.random() * allLetters.length)];
+        if (!distractors.some((d) => d.word === LETTER_ITEMS[randL].word)) {
+          distractors.push({ letter: randL, ...LETTER_ITEMS[randL] });
+        }
+      }
+
+      const options = [
+        { letter: currentTargetLetter, ...targetObj, isCorrect: true },
+        ...distractors.map((d) => ({ ...d, isCorrect: false }))
+      ].sort(() => Math.random() - 0.5);
+
+      renderShelf(options);
+    }
+
+    function renderShelf(options) {
+      itemsShelf.innerHTML = "";
+      options.forEach((opt) => {
+        const card = document.createElement("div");
+        card.className = "food-card";
+        card.innerHTML = `
+          <div class="food-emoji">${opt.emoji}</div>
+          <div class="food-label">${opt.word}</div>
+        `;
+        enableDragToBear(card, opt.isCorrect, opt.word);
+        itemsShelf.appendChild(card);
+      });
+    }
+
+    function enableDragToBear(card, isCorrect, word) {
+      let startX = 0;
+      let startY = 0;
+      let dragging = false;
+
+      card.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        card.setPointerCapture(e.pointerId);
+        const rect = card.getBoundingClientRect();
+        startX = e.clientX - rect.left;
+        startY = e.clientY - rect.top;
+        card.style.position = "fixed";
+        card.style.left = `${rect.left}px`;
+        card.style.top = `${rect.top}px`;
+        card.style.width = `${rect.width}px`;
+        card.style.height = `${rect.height}px`;
+        card.style.zIndex = "50";
+        bearCharacter.classList.add("hungry-open");
+      });
+
+      card.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        card.style.left = `${e.clientX - startX}px`;
+        card.style.top = `${e.clientY - startY}px`;
+      });
+
+      card.addEventListener("pointerup", () => {
+        if (!dragging) return;
+        dragging = false;
+        bearCharacter.classList.remove("hungry-open");
+
+        const cardRect = card.getBoundingClientRect();
+        const bearRect = bearCharacter.getBoundingClientRect();
+
+        const overlaps =
+          cardRect.right > bearRect.left &&
+          cardRect.left < bearRect.right &&
+          cardRect.bottom > bearRect.top &&
+          cardRect.top < bearRect.bottom;
+
+        card.style.position = "";
+        card.style.left = "";
+        card.style.top = "";
+        card.style.width = "";
+        card.style.height = "";
+        card.style.zIndex = "";
+
+        if (overlaps) {
+          handleFeedResult(isCorrect, word);
+        }
+      });
+    }
+
+    function handleFeedResult(isCorrect, word) {
+      bearCharacter.classList.remove("happy", "nope");
+      void bearCharacter.offsetWidth;
+
+      if (isCorrect) {
+        bearCharacter.classList.add("happy");
+        fedCountInRound = Math.min(ROUND_GOAL, fedCountInRound + 1);
+        totalStars += 1;
+        totalStarsEl.textContent = String(totalStars);
+        updateMeter();
+        feedbackBanner.textContent = `Жарайсың! ${word} («${currentTargetLetter}»)!`;
+
+        if (fedCountInRound >= ROUND_GOAL) {
+          setTimeout(() => {
+            showScreen(mapScreen);
+          }, 950);
+        } else {
+          setTimeout(nextRound, 750);
+        }
+      } else {
+        bearCharacter.classList.add("nope");
+        feedbackBanner.textContent = `Бұл «${word}» емес, «${currentTargetLetter}» әрпін тап!`;
+      }
+    }
+
+    startGameBtn.addEventListener("click", () => {
+      renderMap();
+      showScreen(mapScreen);
+    });
+
+    backToSplashBtn.addEventListener("click", () => showScreen(splashScreen));
+    backToMapBtn.addEventListener("click", () => {
+      renderMap();
+      showScreen(mapScreen);
+    });
+
+    repeatPromptBtn.addEventListener("click", () => {
+      feedbackBanner.textContent = `Әріп: ${currentTargetLetter}`;
+    });
+  </script>
 </body>
 </html>
